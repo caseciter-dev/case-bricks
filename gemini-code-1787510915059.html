@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CiteCase - Supreme Court Judgments (2026 INSC)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Kalam:wght@400;700&family=Reenie+Beanie&family=Special+Elite&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --paper-bg: #f4ebd0; /* Warm brownish vintage legal paper tone */
+            --paper-texture: #eae0c2;
+            --line-color: rgba(139, 69, 19, 0.12); /* Subtle brownish ink ruling lines */
+            --margin-line: rgba(185, 28, 28, 0.35); /* Classic red ledger margin line */
+            --text-main: #2d1e12; 
+            --text-muted: #6b533f;
+            --accent: #b45309; 
+            --ink-color: #1a1005; 
+            --border-color: #d8c5a2;
+            --active-font: 'Caveat', cursive; /* Default handwriting */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            background-image: linear-gradient(to right, var(--paper-bg) 0%, var(--paper-texture) 100%);
+            touch-action: pan-y;
+        }
+
+        /* Continuous Notebook Ruling Lines Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(90deg, var(--margin-line) 65px, transparent 65px),
+                linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .notebook-container {
+            max-width: 850px;
+            margin: 2rem auto;
+            padding: 0 1.5rem 3rem 1.5rem;
+            position: relative;
+            z-index: 1;
+            background-color: var(--paper-bg);
+            box-shadow: 0 10px 30px rgba(78, 53, 36, 0.15);
+            border-radius: 4px;
+            border-left: 6px solid #854d0e;
+        }
+
+        /* Register Header */
+        .register-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px double var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .register-title h1 {
+            margin: 0;
+            font-family: 'Special Elite', monospace;
+            font-size: 1.5rem;
+            color: var(--ink-color);
+        }
+
+        .register-title p {
+            margin: 0.1rem 0 0 0;
+            font-family: var(--active-font);
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .header-tools {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tool-select, .tool-btn {
+            background: #faedcd;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            font-family: 'Special Elite', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .tool-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Search Bar Register Input */
+        .search-bar-row {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .register-search {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            font-family: var(--active-font);
+            font-size: 1.2rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px dashed var(--border-color);
+            color: var(--ink-color);
+            outline: none;
+        }
+
+        .register-search::placeholder {
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .search-icon-pos {
+            position: absolute;
+            left: 0.4rem;
+            margin-top: 0.6rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Notebook Entries List */
+        .entries-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .notebook-entry {
+            display: flex;
+            gap: 1rem;
+            align-items: baseline;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px solid var(--line-color);
+        }
+
+        .entry-number {
+            font-family: 'Special Elite', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            min-width: 40px;
+            text-align: right;
+            padding-top: 2px;
+        }
+
+        .entry-content {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        /* The Custom Handwritten Case Name */
+        .case-title-handwritten {
+            font-family: var(--active-font);
+            font-size: 1.3rem;
+            font-weight: normal;
+            color: var(--ink-color);
+            line-height: 1.1;
+            text-decoration: none;
+            display: inline-block;
+            transition: color 0.15s;
+        }
+
+        .case-title-handwritten:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* Lowercase 'vs.' inside titles */
+        .case-title-handwritten .vs-marker {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85em;
+            text-transform: lowercase;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 0 0.2rem;
+        }
+
+        .inline-meta {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .citation-inline {
+            font-family: 'Special Elite', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .bookmark-star {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .bookmark-star:hover {
+            color: var(--accent);
+        }
+
+        .bookmark-star.starred {
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        /* Pagination Footer Toolbar */
+        .page-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            border-top: 2px dashed var(--border-color);
+            padding-top: 1rem;
+            font-family: 'Special Elite', monospace;
+            font-size: 0.85rem;
+        }
+
+        .page-btn {
+            background: #faedcd;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Special Elite', monospace;
+            font-size: 0.75rem;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            text-align: center;
+            font-family: var(--active-font);
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="notebook-container" id="notebookContainer">
+        <!-- Register Header -->
+        <header class="register-header">
+            <div class="register-title">
+                <h1>CiteCase</h1>
+                <p id="subheadingText">Supreme Court Judgments (2026 INSC)</p>
+            </div>
+            <div class="header-tools">
+                <select class="tool-select" id="fontSelector" onchange="changeHandwriting(this.value)">
+                    <option value="'Caveat', cursive">Style: Cursive Script</option>
+                    <option value="'Kalam', cursive">Style: Casual Pen</option>
+                    <option value="'Reenie Beanie', cursive">Style: Slanted Scribble</option>
+                    <option value="'Special Elite', monospace">Style: Typewriter</option>
+                </select>
+                <button class="tool-btn" id="bookmarkBtn" onclick="toggleBookmarksFilter()">⭐ Starred</button>
+            </div>
+        </header>
+
+        <!-- Search Input Styled as Notebook Line -->
+        <div class="search-bar-row">
+            <span class="search-icon-pos">🔍</span>
+            <input type="text" id="searchInput" class="register-search" placeholder="Search case name or citation..." oninput="filterEntries()" disabled>
+        </div>
+
+        <!-- Entries Register Feed (30 entries per page) -->
+        <div id="entriesList" class="entries-list">
+            <div class="status-message">Binding handwritten index records...</div>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="page-footer-nav" id="pageFooter" style="display: none;">
+            <button class="page-btn" id="prevPageBtn" onclick="changePage(-1)">← Prev Page (Swipe Right)</button>
+            <span id="pageIndicator">Page 1 of 1</span>
+            <button class="page-btn" id="nextPageBtn" onclick="changePage(1)">Next Page (Swipe Left) →</button>
+        </div>
+    </div>
+
+    <script>
+        let judgments = [];
+        let activeList = [];
+        let currentPage = 1;
+        const entriesPerPage = 30;
+        let bookmarkedUrls = JSON.parse(localStorage.getItem('citecase_notebook_swipe_bookmarks') || '[]');
+        let showingBookmarksOnly = false;
+
+        const rawMarkdownUrl = 'https://raw.githubusercontent.com/caseciter-dev/case-bricks/refs/heads/main/CiteCase%202026%20(3).md';
+
+        // Load Font Preference
+        const savedFont = localStorage.getItem('citecase_notebook_font') || "'Caveat', cursive";
+        document.getElementById('fontSelector').value = savedFont;
+        changeHandwriting(savedFont, false);
+
+        function changeHandwriting(fontFamily, save = true) {
+            document.documentElement.style.setProperty('--active-font', fontFamily);
+            if (save) localStorage.setItem('citecase_notebook_font', fontFamily);
+        }
+
+        async function initRegister() {
+            try {
+                const response = await fetch(rawMarkdownUrl);
+                if (!response.ok) throw new Error('Fetch failed');
+                const markdownText = await response.text();
+                
+                parseMarkdown(markdownText);
+                sortLatestFirst();
+                
+                activeList = [...judgments];
+                document.getElementById('searchInput').disabled = false;
+                renderRegister();
+            } catch (err) {
+                console.error(err);
+                document.getElementById('entriesList').innerHTML = '<div class="status-message">Could not load repository. Check local server configuration.</div>';
+            }
+        }
+
+        function parseMarkdown(text) {
+            const regex = /\[\*\*(.*?)\*\*\]\((.*?)\)\s*\n+\s*(2026 INSC \d+|[A-Za-z0-9\s]+INSC\s*\d+)/g;
+            let match;
+            const map = new Map();
+
+            while ((match = regex.exec(text)) !== null) {
+                let rawTitle = match[1].trim().replace(/\*\*/g, '');
+                let url = match[2].trim();
+                let citation = match[3].trim().toLowerCase();
+
+                if (rawTitle && url && citation) {
+                    map.set(url, { rawTitle, citation, url });
+                }
+            }
+            judgments = Array.from(map.values());
+        }
+
+        function toTitleCase(str) {
+            return str.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+        }
+
+        function formatCaseTitle(title) {
+            let formatted = toTitleCase(title);
+            return formatted
+                .replace(/\bVs\b/g, '<span class="vs-marker">vs.</span>')
+                .replace(/\bV\.\b/g, '<span class="vs-marker">v.</span>')
+                .replace(/\bVersus\b/g, '<span class="vs-marker">versus</span>');
+        }
+
+        function sortLatestFirst() {
+            judgments.sort((a, b) => {
+                const numA = parseInt((a.citation.match(/insc\s*(\d+)/i) || [])[1] || 0, 10);
+                const numB = parseInt((b.citation.match(/insc\s*(\d+)/i) || [])[1] || 0, 10);
+                return numB - numA;
+            });
+        }
+
+        function renderRegister() {
+            const container = document.getElementById('entriesList');
+            const footer = document.getElementById('pageFooter');
+            container.innerHTML = '';
+
+            if (activeList.length === 0) {
+                container.innerHTML = '<div class="status-message">No matching entries found on this page.</div>';
+                footer.style.display = 'none';
+                return;
+            }
+
+            footer.style.display = 'flex';
+            const totalPages = Math.ceil(activeList.length / entriesPerPage);
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * entriesPerPage;
+            const paginatedItems = activeList.slice(startIndex, startIndex + entriesPerPage);
+
+            paginatedItems.forEach((item, index) => {
+                const absoluteIndex = startIndex + index + 1;
+                const isStarred = bookmarkedUrls.includes(item.url);
+                const entry = document.createElement('div');
+                entry.className = 'notebook-entry';
+                entry.innerHTML = `
+                    <div class="entry-number">${absoluteIndex}.</div>
+                    <div class="entry-content">
+                        <a href="${item.url}" target="_blank" class="case-title-handwritten">${formatCaseTitle(item.rawTitle)}</a>
+                        <div class="inline-meta">
+                            <span class="citation-inline">(${item.citation})</span>
+                            <button class="bookmark-star ${isStarred ? 'starred' : ''}" onclick="toggleBookmark('${item.url}')" title="Star Entry">
+                                ${isStarred ? '★' : '☆'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(entry);
+            });
+
+            document.getElementById('pageIndicator').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prevPageBtn').disabled = currentPage === 1;
+            document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(activeList.length / entriesPerPage);
+            currentPage += direction;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            renderRegister();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterEntries() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            let base = showingBookmarksOnly ? judgments.filter(j => bookmarkedUrls.includes(j.url)) : judgments;
+            
+            activeList = base.filter(j => 
+                j.rawTitle.toLowerCase().includes(query) || 
+                j.citation.toLowerCase().includes(query)
+            );
+            currentPage = 1;
+            renderRegister();
+        }
+
+        function toggleBookmark(url) {
+            if (bookmarkedUrls.includes(url)) {
+                bookmarkedUrls = bookmarkedUrls.filter(u => u !== url);
+            } else {
+                bookmarkedUrls.push(url);
+            }
+            localStorage.setItem('citecase_notebook_swipe_bookmarks', JSON.stringify(bookmarkedUrls));
+            
+            if (showingBookmarksOnly) {
+                activeList = judgments.filter(j => bookmarkedUrls.includes(j.url));
+            }
+            renderRegister();
+        }
+
+        function toggleBookmarksFilter() {
+            showingBookmarksOnly = !showingBookmarksOnly;
+            const btn = document.getElementById('bookmarkBtn');
+            const sub = document.getElementById('subheadingText');
+
+            if (showingBookmarksOnly) {
+                btn.classList.add('active');
+                sub.textContent = 'Starred & Important Entries Register';
+                activeList = judgments.filter(j => bookmarkedUrls.includes(j.url));
+            } else {
+                btn.classList.remove('active');
+                sub.textContent = "Supreme Court Judgments (2026 INSC)";
+                filterEntries();
+                return;
+            }
+            currentPage = 1;
+            renderRegister();
+        }
+
+        /* Touch Swipe Gestures to Turn Pages */
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            let diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 60) {
+                const totalPages = Math.ceil(activeList.length / entriesPerPage);
+                if (diff < 0 && currentPage < totalPages) {
+                    // Swipe Left -> Next Page
+                    changePage(1);
+                } else if (diff > 0 && currentPage > 1) {
+                    // Swipe Right -> Previous Page
+                    changePage(-1);
+                }
+            }
+        }, {passive: true});
+
+        initRegister();
+    </script>
+</body>
+</html>
